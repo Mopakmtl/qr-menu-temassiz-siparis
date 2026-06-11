@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"] - QR Menü Sipariş</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root { --theme-red: #E53935; --theme-red-dark: #C62828; --theme-red-light: #FFEBEE; }
+        .bg-theme { background: linear-gradient(135deg, var(--theme-red), var(--theme-red-dark)); }
+        .btn-theme { background: var(--theme-red); color: #fff; border: none; border-radius: 50px; }
+        .btn-theme:hover { background: var(--theme-red-dark); color: #fff; }
+        .text-theme { color: var(--theme-red); }
+        .card { border-radius: 20px; transition: transform 0.3s, box-shadow 0.3s; border: none; }
+        .card:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.08); }
+        .navbar { box-shadow: 0 2px 20px rgba(0,0,0,0.1); }
+        .kategori-tab { background: #f8f9fa; border-radius: 50px; padding: 0.5rem; overflow-x: auto; white-space: nowrap; }
+        .kategori-tab .btn { border-radius: 50px; margin: 0 2px; }
+        .kategori-tab .btn.active { background: var(--theme-red); color: #fff; }
+        .urun-card .card-img-top { height: 180px; object-fit: cover; border-radius: 20px 20px 0 0; }
+        .urun-card .card-body { padding: 1rem; }
+        .badge-red { background: var(--theme-red); color: #fff; border-radius: 50px; }
+        footer { background: #1a1a2e; }
+        .swiper { width: 100%; padding: 10px 0; }
+        .swiper-slide { width: auto; }
+        .mobile-bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); z-index: 1000; padding: 10px 0; display: flex; justify-content: space-around; }
+        .mobile-bottom-nav a { text-align: center; color: #666; text-decoration: none; font-size: 0.75rem; }
+        .mobile-bottom-nav a.active { color: var(--theme-red); }
+        .mobile-bottom-nav a i { font-size: 1.5rem; display: block; }
+        body { padding-bottom: 70px; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand navbar-dark bg-theme">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/"><i class="bi bi-qr-code"></i> QR Menü</a>
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link position-relative" href="/Siparis/SiparisVer">
+                        <i class="bi bi-basket" style="font-size: 1.5rem;"></i>
+                        @{
+                            var sepetStr = Context.Session.GetString("Sepet");
+                            var sepetCount = 0;
+                            if (!string.IsNullOrEmpty(sepetStr))
+                            {
+                                try { var sepetItems = System.Text.Json.JsonSerializer.Deserialize<List<QRMenuSiparis.Controllers.SepetItem>>(sepetStr); sepetCount = sepetItems?.Sum(s => s.Adet) ?? 0; } catch { }
+                            }
+                        }
+                        @if (sepetCount > 0)
+                        {
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark">@sepetCount</span>
+                        }
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="pb-5">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show m-3 animate__animated animate__fadeInDown" role="alert">
+                <i class="bi bi-check-circle"></i> @TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["Warning"] != null)
+        {
+            <div class="alert alert-warning alert-dismissible fade show m-3 animate__animated animate__fadeInDown" role="alert">
+                <i class="bi bi-exclamation-triangle"></i> @TempData["Warning"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        <div class="container mt-3">
+            @RenderBody()
+        </div>
+    </main>
+
+    <nav class="mobile-bottom-nav d-md-none">
+        <a href="/" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")">
+            <i class="bi bi-house-door"></i>
+            <span>Ana Sayfa</span>
+        </a>
+        <a href="/Menu" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Menu" ? "active" : "")">
+            <i class="bi bi-list"></i>
+            <span>Menü</span>
+        </a>
+        <a href="/Siparis/SiparisVer" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Siparis" && ViewContext.RouteData.Values["action"]?.ToString() == "SiparisVer" ? "active" : "")">
+            <i class="bi bi-basket"></i>
+            <span>Sepet</span>
+        </a>
+        <a href="/Siparis">
+            <i class="bi bi-clock-history"></i>
+            <span>Siparişler</span>
+        </a>
+    </nav>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

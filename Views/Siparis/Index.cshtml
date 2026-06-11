@@ -1,0 +1,71 @@
+@model List<Siparis>
+@{ ViewData["Title"] = "Siparişler"; }
+
+<div class="animate__animated animate__fadeIn">
+    <h4 class="fw-bold mb-4"><i class="bi bi-clock-history text-theme"></i> Siparişler</h4>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-inbox text-muted" style="font-size: 4rem;"></i>
+            <p class="text-muted mt-3">Henüz sipariş yok.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var siparis in Model)
+            {
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <h6 class="mb-1">Sipariş #@siparis.Id</h6>
+                                    <small class="text-muted">
+                                        <i class="bi bi-calendar"></i> @siparis.Tarih.ToShortDateString() @siparis.Tarih.ToShortTimeString()
+                                        @if (siparis.Masa != null)
+                                        {
+                                            <span class="ms-2"><i class="bi bi-grid"></i> @siparis.Masa.MasaNo</span>
+                                        }
+                                    </small>
+                                </div>
+                                @if (siparis.Durum == "Mutfakta")
+                                {
+                                    <span class="badge bg-warning text-dark">Mutfakta</span>
+                                }
+                                else if (siparis.Durum == "Hazir")
+                                {
+                                    <span class="badge bg-info text-white">Hazır</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">Ödendi</span>
+                                }
+                            </div>
+                            @if (siparis.SiparisDetaylari != null && siparis.SiparisDetaylari.Any())
+                            {
+                                <div class="mt-2">
+                                    @foreach (var detay in siparis.SiparisDetaylari)
+                                    {
+                                        <span class="badge bg-light text-dark me-1 mb-1">@detay.Urun?.Ad x @detay.Adet</span>
+                                    }
+                                </div>
+                            }
+                            <div class="d-flex justify-content-between align-items-center mt-2">
+                                <strong class="text-theme">@siparis.ToplamTutar.ToString("N2") TL</strong>
+                                @if (siparis.Durum != "Odendi")
+                                {
+                                    <form method="post" action="/Siparis/Odendi">
+                                        <input type="hidden" name="id" value="@siparis.Id">
+                                        <button type="submit" class="btn btn-success btn-sm"><i class="bi bi-cash"></i> Ödendi</button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

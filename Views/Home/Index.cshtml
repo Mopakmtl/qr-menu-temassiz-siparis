@@ -1,0 +1,78 @@
+@{
+    ViewData["Title"] = "QR Menü";
+    var kategoriler = ViewBag.Kategoriler as List<Kategori>;
+    var urunler = ViewBag.Urunler as List<Urun>;
+}
+
+<div class="animate__animated animate__fadeIn">
+    <div class="text-center mb-4">
+        <div class="bg-theme text-white p-4 rounded-4 shadow">
+            <i class="bi bi-qr-code" style="font-size: 3rem;"></i>
+            <h1 class="fw-bold mt-2">QR Menü</h1>
+            <p class="mb-0">Temassız sipariş vermenin en kolay yolu</p>
+        </div>
+    </div>
+
+    <div class="kategori-tab mb-4">
+        <div class="swiper kategoriSwiper">
+            <div class="swiper-wrapper">
+                <div class="swiper-slide">
+                    <a href="/Menu" class="btn btn-outline-secondary rounded-pill">Tümü</a>
+                </div>
+                @if (kategoriler != null)
+                {
+                    foreach (var kat in kategoriler)
+                    {
+                        <div class="swiper-slide">
+                            <a href="/Menu?kategoriId=@kat.Id" class="btn btn-outline-secondary rounded-pill">@kat.Ad</a>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+
+    @if (kategoriler != null)
+    {
+        foreach (var kategori in kategoriler)
+        {
+            var katUrunler = urunler?.Where(u => u.KategoriId == kategori.Id).ToList();
+            if (katUrunler != null && katUrunler.Any())
+            {
+                <h5 class="fw-bold mt-3 mb-3"><i class="bi bi-dot text-theme"></i> @kategori.Ad</h5>
+                <div class="row g-3">
+                    @foreach (var urun in katUrunler)
+                    {
+                        <div class="col-6 col-md-4 col-lg-3">
+                            <div class="card urun-card shadow-sm h-100">
+                                <div class="card-body text-center">
+                                    <i class="bi bi-cup-hot text-theme" style="font-size: 2rem;"></i>
+                                    <h6 class="card-title mt-2 fw-bold">@urun.Ad</h6>
+                                    @if (!string.IsNullOrEmpty(urun.Icerik))
+                                    {
+                                        <p class="text-muted small">@urun.Icerik</p>
+                                    }
+                                    <h6 class="text-theme fw-bold">@urun.Fiyat.ToString("N2") TL</h6>
+                                    <form method="post" action="/Siparis/SepeteEkle">
+                                        <input type="hidden" name="urunId" value="@urun.Id">
+                                        <button type="submit" class="btn btn-theme btn-sm w-100"><i class="bi bi-plus"></i> Sepete Ekle</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        }
+    }
+</div>
+
+@section Scripts {
+    <script>
+        new Swiper('.kategoriSwiper', {
+            slidesPerView: 'auto',
+            spaceBetween: 8,
+            freeMode: true
+        });
+    </script>
+}

@@ -1,0 +1,66 @@
+@model List<SepetItem>
+@{ ViewData["Title"] = "Sepet"; }
+
+<div class="animate__animated animate__fadeIn">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold mb-0"><i class="bi bi-basket text-theme"></i> Sepet</h4>
+        <a href="/Siparis/SepetiTemizle" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i> Temizle</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-cart-x text-muted" style="font-size: 4rem;"></i>
+            <p class="text-muted mt-3">Sepetiniz boş.</p>
+            <a href="/Menu" class="btn btn-theme"><i class="bi bi-list"></i> Menüye Git</a>
+        </div>
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    @for (int i = 0; i < Model.Count; i++)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-0">@Model[i].UrunAd</h6>
+                                <small class="text-muted">@Model[i].Adet x @Model[i].Fiyat.ToString("N2") TL</small>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-bold text-theme">@((Model[i].Adet * Model[i].Fiyat).ToString("N2")) TL</span>
+                                <form method="post" action="/Siparis/SepettenCikar" class="d-inline">
+                                    <input type="hidden" name="urunId" value="@Model[i].UrunId">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-x"></i></button>
+                                </form>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <h5 class="fw-bold">Toplam</h5>
+                    <h5 class="fw-bold text-theme">@Model.Sum(s => s.Adet * s.Fiyat).ToString("N2") TL</h5>
+                </div>
+            </div>
+        </div>
+
+        <form method="post" action="/Siparis/SiparisVer">
+            <div class="mb-3">
+                <label class="form-label">Masa No (opsiyonel)</label>
+                <select name="masaId" class="form-select">
+                    <option value="">Masa seçilmedi</option>
+                    @foreach (var masa in ViewBag.Masalar ?? new List<Masa>())
+                    {
+                        <option value="@masa.Id">@masa.MasaNo</option>
+                    }
+                </select>
+            </div>
+            <button type="submit" class="btn btn-theme btn-lg w-100"><i class="bi bi-check-lg"></i> Siparişi Ver</button>
+        </form>
+    }
+</div>

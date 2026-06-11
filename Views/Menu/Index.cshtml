@@ -1,0 +1,77 @@
+@model List<Urun>
+@{
+    ViewData["Title"] = "Menü";
+    var kategoriler = ViewBag.Kategoriler as List<Kategori>;
+    var secilenKategori = ViewBag.SecilenKategori as int?;
+}
+
+<div class="animate__animated animate__fadeIn">
+    <h4 class="fw-bold mb-3"><i class="bi bi-list text-theme"></i> Menü</h4>
+
+    <div class="kategori-tab mb-4">
+        <div class="swiper kategoriSwiper">
+            <div class="swiper-wrapper">
+                <div class="swiper-slide">
+                    <a href="/Menu" class="btn @(!secilenKategori.HasValue ? "btn-theme" : "btn-outline-secondary") rounded-pill">Tümü</a>
+                </div>
+                @if (kategoriler != null)
+                {
+                    foreach (var kat in kategoriler)
+                    {
+                        <div class="swiper-slide">
+                            <a href="/Menu?kategoriId=@kat.Id" class="btn @(secilenKategori == kat.Id ? "btn-theme" : "btn-outline-secondary") rounded-pill">@kat.Ad</a>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-emoji-frown text-muted" style="font-size: 4rem;"></i>
+            <p class="text-muted mt-3">Bu kategoride ürün bulunamadı.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var urun in Model)
+            {
+                <div class="col-6 col-md-4 col-lg-3">
+                    <div class="card urun-card shadow-sm h-100">
+                        <div class="card-body text-center">
+                            <i class="bi bi-cup-hot text-theme" style="font-size: 2.5rem;"></i>
+                            <h6 class="card-title mt-2 fw-bold">@urun.Ad</h6>
+                            @if (!string.IsNullOrEmpty(urun.Icerik))
+                            {
+                                <p class="text-muted small">@urun.Icerik</p>
+                            }
+                            <h5 class="text-theme fw-bold">@urun.Fiyat.ToString("N2") TL</h5>
+                            <form method="post" action="/Siparis/SepeteEkle">
+                                <input type="hidden" name="urunId" value="@urun.Id">
+                                <div class="input-group input-group-sm mb-2">
+                                    <button type="button" class="btn btn-outline-secondary" onclick="this.parentNode.querySelector('input[type=number]').stepDown()">-</button>
+                                    <input type="number" name="adet" value="1" min="1" class="form-control text-center">
+                                    <button type="button" class="btn btn-outline-secondary" onclick="this.parentNode.querySelector('input[type=number]').stepUp()">+</button>
+                                </div>
+                                <button type="submit" class="btn btn-theme btn-sm w-100"><i class="bi bi-plus"></i> Sepete Ekle</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        new Swiper('.kategoriSwiper', {
+            slidesPerView: 'auto',
+            spaceBetween: 8,
+            freeMode: true
+        });
+    </script>
+}
